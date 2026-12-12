@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>METRO RUNNER 3D</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Three.js CDN (r128 - Barqaror va WebGL bilan 100% mos) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- 3D Canvas Container -->
+    <div id="game-container"></div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden">
+        <div class="hud-top">
+            <div class="hud-left">
+                <button id="pause-btn" class="icon-btn" aria-label="Pauza">❚❚</button>
+                <div id="active-powerups" class="powerup-indicators"></div>
+            </div>
+            <div class="hud-right">
+                <div class="stat-pill score-pill">
+                    <span class="label">SCORE</span>
+                    <span id="hud-score" class="value">000000</span>
+                </div>
+                <div class="stat-row">
+                    <div class="stat-pill coin-pill">
+                        <span class="coin-icon">●</span>
+                        <span id="hud-coins" class="value">0</span>
+                    </div>
+                    <div class="stat-pill dist-pill">
+                        <span id="hud-dist" class="value">0 m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="multiplier-badge" class="multiplier-badge hidden">2X</div>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <div id="main-menu" class="overlay active">
+        <div class="top-bar">
+            <div class="currency-box">
+                <span class="coin-icon">●</span>
+                <span id="menu-coins">0</span>
+            </div>
+            <div class="record-box">
+                <span class="trophy-icon">🏆</span>
+                <span id="menu-highscore">0</span>
+            </div>
+        </div>
+
+        <div class="logo-container">
+            <div class="logo-badge">SUBWAY EDITION</div>
+            <h1 class="game-title">METRO<br><span>RUNNER 3D</span></h1>
+        </div>
+
+        <div class="menu-actions">
+            <button id="play-btn" class="btn-primary pulse-anim">▶ PLAY</button>
+            <div class="menu-sub-buttons">
+                <button id="char-btn" class="btn-secondary">🏃 CHARACTER</button>
+                <button id="shop-btn" class="btn-secondary">🛒 SHOP</button>
+                <button id="settings-btn" class="btn-secondary">⚙ SETTINGS</button>
+            </div>
+        </div>
+
+        <div class="controls-hint">
+            <span>⌨️ A / D / ← / → : Yo‘lak</span>
+            <span>W / SPACE / ↑ : Sakrash</span>
+            <span>S / ↓ : Sirpanish</span>
+            <span>📱 Telefonda: Swipe (Suring)</span>
+        </div>
+    </div>
+
+    <!-- Character & Shop Modal -->
+    <div id="shop-modal" class="overlay modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modal-title">DO‘KON VA QAHRAMONLAR</h2>
+                <div class="currency-box small">
+                    <span class="coin-icon">●</span>
+                    <span id="shop-coins">0</span>
+                </div>
+                <button id="close-shop-btn" class="close-btn">✕</button>
+            </div>
+            <div id="character-grid" class="character-grid">
+                <!-- JS orqali to'ldiriladi -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="overlay modal-overlay hidden">
+        <div class="modal-card settings-card">
+            <div class="modal-header">
+                <h2>SOZLAMALAR</h2>
+                <button id="close-settings-btn" class="close-btn">✕</button>
+            </div>
+            <div class="settings-list">
+                <div class="setting-item">
+                    <span>🔊 Ovoz effektlari</span>
+                    <button id="toggle-sound-btn" class="toggle-btn on">YOQILGAN</button>
+                </div>
+                <div class="setting-item">
+                    <span>✨ Sifat (Soyalar va zarralar)</span>
+                    <button id="toggle-quality-btn" class="toggle-btn on">YUQORI</button>
+                </div>
+                <div class="setting-item">
+                    <span>🗑️ Rekord va xaridlarni tozalash</span>
+                    <button id="reset-data-btn" class="danger-btn">TOZALASH</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="pause-modal" class="overlay modal-overlay hidden">
+        <div class="modal-card pause-card">
+            <h2>O‘YIN TO‘XTATILDI</h2>
+            <div class="pause-actions">
+                <button id="resume-btn" class="btn-primary">▶ DAVOM ETISH</button>
+                <button id="pause-restart-btn" class="btn-secondary">↻ QAYTA BOSHLASH</button>
+                <button id="pause-home-btn" class="btn-secondary">🏠 BOSH SAHIFA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-modal" class="overlay modal-overlay hidden">
+        <div class="modal-card gameover-card">
+            <div class="gameover-header">O‘YIN TUGADI!</div>
+            <div id="new-record-banner" class="new-record hidden">🎉 YANGI REKORD! 🎉</div>
+            <div class="results-grid">
+                <div class="result-box">
+                    <span class="res-label">NATIJA (SCORE)</span>
+                    <span id="go-score" class="res-value">0</span>
+                </div>
+                <div class="result-box">
+                    <span class="res-label">REKORD</span>
+                    <span id="go-highscore" class="res-value gold">0</span>
+                </div>
+                <div class="result-box">
+                    <span class="res-label">YIG‘ILGAN TANGALAR</span>
+                    <span id="go-coins" class="res-value gold">+0</span>
+                </div>
+                <div class="result-box">
+                    <span class="res-label">MASOFA</span>
+                    <span id="go-distance" class="res-value">0 m</span>
+                </div>
+            </div>
+            <div class="gameover-actions">
+                <button id="restart-btn" class="btn-primary">↻ RESTART</button>
+                <button id="home-btn" class="btn-secondary">🏠 HOME</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
